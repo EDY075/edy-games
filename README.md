@@ -2,15 +2,39 @@
   <img src="docs/media/capa.png" alt="Edy Games — escolha seu jogo, entre no seu universo" width="100%">
 </p>
 
+<p align="center">
+  <a href="https://edy-games.edy-scanurl-family-worker.workers.dev/"><img alt="Live Cloudflare" src="https://img.shields.io/badge/Live-Cloudflare%20Workers-f38020?style=flat-square&logo=cloudflare&logoColor=white"></a>
+  <a href="https://edy-appsec-workbench.edy-scanurl-family-worker.workers.dev/?tab=fleet"><img alt="Status Ao Vivo" src="https://edy-appsec-fleet.edy-scanurl-family-worker.workers.dev/badge/site.svg?id=edy-games"></a>
+  <img alt="HTML5 CSS3 JS" src="https://img.shields.io/badge/Web-HTML5%20%7C%20CSS%20%7C%20JS-24598c?style=flat-square">
+  <img alt="WebAssembly" src="https://img.shields.io/badge/WASM-Arcade-654FF0?style=flat-square&logo=webassembly&logoColor=white">
+  <a href="LICENSE"><img alt="Licença MIT" src="https://img.shields.io/badge/License-MIT-1e4d3b?style=flat-square"></a>
+</p>
+
+<p align="center">
+  <a href="https://edy-games.edy-scanurl-family-worker.workers.dev/"><strong>Abrir o Edy Games →</strong></a> ·
+  <a href="#demonstração">Demonstração</a> ·
+  <a href="#arquitetura-e-fluxo">Arquitetura</a> ·
+  <a href="outputs/edy-games-catalogo.html">HTML portátil</a> ·
+  <a href="docs/README.md">Documentação</a>
+</p>
+
+---
+
 # Edy Games
 
 Um catálogo para encontrar jogos de navegador sem precisar procurar cada versão em vários sites. Escolha por **plataforma, categoria ou franquia**, consulte a ficha e abra o jogo.
 
-[**Abrir o Edy Games**](https://edy-games.edy-scanurl-family-worker.workers.dev/) · [Demonstração em vídeo](#demonstração) · [Guardar o HTML](outputs/edy-games-catalogo.html)
-
 ## Demonstração
 
+### Vídeo completo (1 min 18 s)
+
 https://github.com/user-attachments/assets/9ac29dee-e9ab-4a91-b0c3-410aaec859ab
+
+### Prévia em movimento
+
+<p align="center">
+  <img src="docs/media/demo.gif" alt="Demonstração real do Edy Games — Catálogo, filtros, temas e player" width="880">
+</p>
 
 A demonstração de **1 minuto e 18 segundos** percorre a aplicação real: início com chuva e nebulosa, catálogo, busca, filtros combinados, franquias, ficha do jogo, favoritos, aparência, arquivos próprios, downloads opcionais e perguntas frequentes. [Abrir o MP4 completo](docs/media/demo.mp4).
 
@@ -42,14 +66,23 @@ A seção principal prioriza carregamento automático pela internet. **ISOs e ar
 
 As URLs foram conferidas em lote em **12/10/2026**. Um endereço acessível não comprova uma partida completa; desempenho, disponibilidade e anúncios nos sites externos podem variar. [Escopo das verificações](docs/TESTING.md).
 
-## Tecnologias e arquitetura
+## Arquitetura e fluxo
+
+```mermaid
+flowchart LR
+  SRC["Fontes & Catálogo (src/ · data/)"] --> BLD["Build Script (scripts/build.mjs · Node.js)"]
+  BLD --> PUB["publish/ (HTML + Capas WebP + 6/6 Headers)"]
+  BLD --> OUT["outputs/ (HTML Portátil Autocontido)"]
+  PUB --> CF["Cloudflare Workers Static Assets"]
+  CF --> PLAY["Player Isolado (iframe sandbox + WASM)"]
+```
 
 | Tecnologia | Papel no projeto |
 |---|---|
 | **HTML e CSS** | Estrutura, cartões, layouts responsivos, temas e efeitos visuais |
 | **JavaScript e Canvas 2D** | Busca, filtros, favoritos, chuva e interação com o mouse |
 | **Node.js** | Montagem do HTML, prévia local e testes de regressão |
-| **Cloudflare Workers Static Assets** | Publicação do catálogo em HTTPS |
+| **Cloudflare Workers Static Assets** | Publicação do catálogo em HTTPS com `6/6` security headers |
 | **iframe com sandbox** | Isolamento das builds compatíveis do player |
 
 O build gera **um HTML portátil com as capas embutidas** e uma versão para publicação com as novas capas em arquivos WebP locais. O catálogo não exige backend nem chaves de API. Alguns jogos dependem de serviços de terceiros e os jogos com arquivos próprios têm requisitos específicos.
@@ -107,12 +140,16 @@ As fontes usadas na aplicação estão separadas dos arquivos gerados. [Mapa dos
 
 ![Catálogo no tema bege off-white](docs/screenshots/beige-theme.png)
 
-## Documentação
+## Documentação organizada
 
-- [Como desenvolver e publicar](docs/DEVELOPMENT.md)
-- [Testes e evidências](docs/TESTING.md)
-- [Mapa das fontes](docs/STRUCTURE.md)
-- [Segurança e limites](SECURITY.md)
+| Documento | O que você encontra |
+|---|---|
+| [docs/README.md](docs/README.md) | Índice central da documentação |
+| [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | Como desenvolver, gerar builds e publicar |
+| [docs/TESTING.md](docs/TESTING.md) | Testes automatizados e evidências |
+| [docs/STRUCTURE.md](docs/STRUCTURE.md) | Mapa dos diretórios e fontes |
+| [docs/wasm-arcade-integration.md](docs/wasm-arcade-integration.md) | Integração WASM Arcade |
+| [SECURITY.md](SECURITY.md) · [LICENSE](LICENSE) | Segurança, limites e licença MIT |
 
 ## Fontes e créditos
 
